@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=process.env.MFARO_PAGES_SOURCE?path.resolve(process.env.MFARO_PAGES_SOURCE):path.resolve(__dirname,'..');
+const out=process.env.MFARO_PAGES_OUTPUT?path.resolve(process.env.MFARO_PAGES_OUTPUT):path.join(root,'.pages-site');
+const files=['index.html','contact.html','web-design.html','style.css','app.js','navigation.js','contact-pages.js','template-gallery.js','mfaro-software-logo.png','template-gallery','.nojekyll'];
+function rejectLinks(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);assert(!e.isSymbolicLink(),'Symlinks are not allowed in the deployment');if(e.isDirectory())rejectLinks(p);}}
+fs.mkdirSync(out,{recursive:true});
+for(const name of files){const p=path.join(root,name);assert(fs.existsSync(p),'Missing '+name);assert(!fs.lstatSync(p).isSymbolicLink(),'Symlink not allowed: '+name);if(fs.statSync(p).isDirectory())rejectLinks(p);fs.cpSync(p,path.join(out,name),{recursive:true});}
+for(const page of ['index.html','contact.html','web-design.html']){const html=fs.readFileSync(path.join(out,page),'utf8');for(const [,url] of html.matchAll(/(?:src|href|action)="([^"]+)"/g)){if(/^(https?:|mailto:|tel:|#|data:)/.test(url))continue;const file=url.split(/[?#]/)[0];if(file)assert(fs.existsSync(path.join(out,file)),'Broken local reference: '+url);}}
+const gallery=fs.readFileSync(path.join(out,'web-design.html'),'utf8');assert.equal((gallery.match(/class="template-card"/g)||[]).length,35);assert.equal((gallery.match(/class="button template-view"[^>]*target="_self"/g)||[]).length,35);
+const contact=fs.readFileSync(path.join(out,'contact.html'),'utf8');assert(!contact.includes('api/email.php'),'PHP endpoint must not be published on Pages');assert(contact.includes('static-email-note'),'Static contact availability must be clear');
+console.log('Validated homepage, contact, gallery and 35 same-tab previews. Static website staged at '+out);
