@@ -13,8 +13,4 @@ function setPreview(key){const p=products[key];document.querySelector('#preview-
 document.querySelectorAll('button[data-product]').forEach(b=>b.onclick=()=>showProduct(b.dataset.product));
 document.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>setPreview(b.dataset.preview));
 document.querySelectorAll('.finder-open').forEach(b=>b.onclick=showFinder);
-const menu=document.querySelector('.menu-toggle');const nav=document.querySelector('.header nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰';};
-nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰';});
-document.querySelector('#year').textContent=new Date().getFullYear();
-
 setPreview('invoice');

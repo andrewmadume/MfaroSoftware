@@ -1,0 +1,5 @@
+mfaro-email/
+api/
+smtp-password.txt
+.env*
+*.zip
